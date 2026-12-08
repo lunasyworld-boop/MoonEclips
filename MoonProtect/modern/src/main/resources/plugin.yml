@@ -1,9 +1,9 @@
 name: MoonProtect
 version: 0.1.0-b
 main: ru.mooneclips.moonprotect.paper.MoonProtectPlugin
-api-version: '1.21'
+api-version: '1.20'
 author: MoonEclips
-description: MoonEclips claim protection for Paper 1.21.4
+description: MoonEclips claim protection for Paper 1.20.4
 commands:
   pr:
     description: Open MoonProtect management
