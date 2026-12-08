@@ -118,12 +118,12 @@ public final class FlatFileClaimRepository implements ClaimRepository {
         }
         String encodedMembers = Base64.getUrlEncoder().withoutPadding()
                 .encodeToString(members.toString().getBytes(StandardCharsets.UTF_8));
-        return claim.getId() + "\\t" + claim.getOwnerId() + "\\t" + claim.getTier().name()
-                + "\\t" + claim.getBounds().getWorldId()
-                + "\\t" + claim.getAnchorX() + "\\t" + claim.getAnchorY() + "\\t" + claim.getAnchorZ()
-                + "\\t" + claim.getCreatedAt() + "\\t" + claim.getBlastDurability()
-                + "\\t" + claim.getProtectedUntil() + "\\t" + claim.getDecayStartedAt()
-                + "\\t" + encodedMembers + "\\t1";
+        return claim.getId() + "\t" + claim.getOwnerId() + "\t" + claim.getTier().name()
+                + "\t" + claim.getBounds().getWorldId()
+                + "\t" + claim.getAnchorX() + "\t" + claim.getAnchorY() + "\t" + claim.getAnchorZ()
+                + "\t" + claim.getCreatedAt() + "\t" + claim.getBlastDurability()
+                + "\t" + claim.getProtectedUntil() + "\t" + claim.getDecayStartedAt()
+                + "\t" + encodedMembers + "\\t1";
     }
 
     private void flush() throws IOException {
