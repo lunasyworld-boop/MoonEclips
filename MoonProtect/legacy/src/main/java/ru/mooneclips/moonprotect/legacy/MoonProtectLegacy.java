@@ -31,9 +31,18 @@ public final class MoonProtectLegacy extends JavaPlugin implements Listener {
     @EventHandler(ignoreCancelled = true)
     public void onPlace(BlockPlaceEvent event) {
         Block block = event.getBlockPlaced();
+        Player player = event.getPlayer();
+        ClaimRecord existing = claims.findAt(block.getWorld().getUID(),
+                block.getX(), block.getY(), block.getZ());
+        if (existing != null) {
+            if (!existing.getOwnerId().equals(player.getUniqueId())
+                    && !existing.hasPermission(player.getUniqueId(), ClaimPermission.BUILD)) {
+                event.setCancelled(true);
+            }
+            return;
+        }
         ProtectionTier tier = tierFor(block.getType());
         if (tier == null) return;
-        Player player = event.getPlayer();
         ClaimBounds bounds = ClaimBounds.aroundBlock(block.getWorld().getUID(),
                 block.getX(), block.getY(), block.getZ(), tier.getSize());
         ClaimRecord claim = new ClaimRecord(UUID.randomUUID(), player.getUniqueId(), tier, bounds,
