@@ -7,7 +7,7 @@ description: MoonEclips claim protection for Paper 1.21.4
 commands:
   pr:
     description: Open MoonProtect management
-    usage: /pr
+    usage: /pr [add <тип привата> <ник>]
 permissions:
   moonprotect.admin:
     description: Bypass claim protections and manage all claims
