@@ -41,6 +41,17 @@ public final class ClaimRecord {
     public UUID getOwnerId() { return ownerId; }
     public ProtectionTier getTier() { return tier; }
     public ClaimBounds getBounds() { return bounds; }
+
+    /** Active protection shrinks by one tier every ten minutes after maintenance expires. */
+    public ClaimBounds getEffectiveBounds() {
+        if (tier != ProtectionTier.NETHERITE || decayStartedAt <= 0L) return bounds;
+        long elapsed = Math.max(0L, System.currentTimeMillis() - decayStartedAt);
+        int step = (int) (elapsed / 600_000L);
+        int[] sizes = {20, 15, 10, 7, 5, 3, 1};
+        if (step >= sizes.length) return ClaimBounds.aroundBlock(bounds.getWorldId(),
+                anchorX, anchorY, anchorZ, 1);
+        return ClaimBounds.aroundBlock(bounds.getWorldId(), anchorX, anchorY, anchorZ, sizes[step]);
+    }
     public int getAnchorX() { return anchorX; }
     public int getAnchorY() { return anchorY; }
     public int getAnchorZ() { return anchorZ; }
