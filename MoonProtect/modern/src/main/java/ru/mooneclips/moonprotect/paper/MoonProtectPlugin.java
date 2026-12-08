@@ -167,7 +167,12 @@ public final class MoonProtectPlugin extends JavaPlugin implements Listener {
 
         if (anchor(claim, block) && claim.getTier() == ProtectionTier.NETHERITE
                 && claim.getOwnerId().equals(player.getUniqueId())) {
-            openMaintenance(player, claim);
+            ItemStack hand = player.getInventory().getItemInMainHand();
+            if (hand.getType() == Material.NETHERITE_SCRAP) {
+                depositScrap(player, claim, hand);
+            } else {
+                openMaintenance(player, claim);
+            }
             event.setCancelled(true);
             return;
         }
@@ -204,9 +209,10 @@ public final class MoonProtectPlugin extends JavaPlugin implements Listener {
                 if (claim.getBlastDurability() > 0) {
                     claim.setBlastDurability(claim.getBlastDurability() - 1);
                     save(claim);
-                    event.blockList().removeIf(block -> at(block) == claim);
-                    if (claim.getBlastDurability() == 0) {
-                        event.blockList().removeIf(block -> anchor(claim, block));
+                    if (claim.getBlastDurability() > 0) {
+                        event.blockList().removeIf(block -> at(block) == claim);
+                    } else if (event.blockList().stream().anyMatch(block -> anchor(claim, block))) {
+                        remove(claim);
                     }
                 }
             } else if (event.blockList().stream().anyMatch(block -> anchor(claim, block))) {
@@ -281,6 +287,19 @@ public final class MoonProtectPlugin extends JavaPlugin implements Listener {
         sound(player, Sound.BLOCK_AMETHYST_BLOCK_CHIME);
     }
 
+    private void depositScrap(Player player, ClaimRecord claim, ItemStack hand) {
+        if (!claim.getOwnerId().equals(player.getUniqueId()) && !admin(player)) return;
+        int amount = hand.getAmount();
+        if (amount <= 0) return;
+        claim.setProtectedUntil(Math.max(System.currentTimeMillis(), claim.getProtectedUntil())
+                + amount * 3_600_000L);
+        claim.setDecayStartedAt(0L);
+        hand.setAmount(0);
+        save(claim);
+        player.sendMessage("§dMoonProtect §7» §fЗащита продлена на " + amount + " ч.");
+        sound(player, Sound.ENTITY_PLAYER_LEVELUP);
+    }
+
     private void openMaintenance(Player player, ClaimRecord claim) {
         Inventory inventory = Bukkit.createInventory(null, 27,
                 Component.text("MoonProtect • Обслуживание"));
@@ -289,7 +308,7 @@ public final class MoonProtectPlugin extends JavaPlugin implements Listener {
         inventory.setItem(11, named(Material.CLOCK, "§dЗащита: " + (left / 3_600_000) + " ч "
                 + ((left % 3_600_000) / 60_000) + " мин"));
         inventory.setItem(13, named(Material.NETHERITE_SCRAP, "§fДобавить время",
-                "§7Закройте меню и нажмите ПКМ по блоку",
+                "§7Нажмите, держа незеритовый скрап",
                 "§71 незеритовый скрап = 1 час"));
         inventory.setItem(15, named(Material.AMETHYST_SHARD, "§fСтадия распада: " + stage(claim) + "/6"));
         inventory.setItem(22, named(Material.ARROW, "§fНазад"));
@@ -521,7 +540,12 @@ public final class MoonProtectPlugin extends JavaPlugin implements Listener {
         }
         if (title.contains("Обслуживание")) {
             if (slot == 22) openClaimManage(player, claim);
-            else if (slot == 13) player.sendMessage("§7Закройте меню и нажмите ПКМ по незеритовому блоку, держа скрап.");
+            else if (slot == 13) {
+                ItemStack hand = player.getInventory().getItemInMainHand();
+                if (hand.getType() == Material.NETHERITE_SCRAP) depositScrap(player, claim, hand);
+                else player.sendMessage("§cВозьмите незеритовый скрап в основную руку.");
+                openMaintenance(player, claim);
+            }
             return;
         }
         if (title.equals("☾ MoonProtect")) {
