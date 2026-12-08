@@ -337,6 +337,7 @@ public final class MoonProtectPlugin extends JavaPlugin implements Listener {
         claim.setProtectedUntil(Math.max(System.currentTimeMillis(), claim.getProtectedUntil())
                 + amount * 3_600_000L);
         claim.setDecayStartedAt(0L);
+        claim.recordMaintenance(System.currentTimeMillis() + ":" + amount);
         hand.setAmount(0);
         save(claim);
         player.sendMessage("§dMoonProtect §7» §fЗащита продлена на " + amount + " ч.");
@@ -355,6 +356,21 @@ public final class MoonProtectPlugin extends JavaPlugin implements Listener {
                 "§7Нажмите, держа незеритовый скрап",
                 "§71 незеритовый скрап = 1 час"));
         inventory.setItem(15, named(Material.AMETHYST_SHARD, "§fСтадия распада: " + stage(claim) + "/6"));
+        List<String> historyLore = new ArrayList<>();
+        List<String> history = claim.getMaintenanceHistorySnapshot();
+        if (history.isEmpty()) historyLore.add("§7История пока пуста");
+        else {
+            java.text.SimpleDateFormat format = new java.text.SimpleDateFormat("dd.MM HH:mm");
+            for (int index = history.size() - 1; index >= 0; index--) {
+                String[] parts = history.get(index).split(":", 2);
+                try {
+                    historyLore.add("§7" + format.format(new java.util.Date(Long.parseLong(parts[0])))
+                            + " §f+" + parts[1] + " ч");
+                } catch (RuntimeException ignored) { historyLore.add("§7Запись обслуживания"); }
+            }
+        }
+        inventory.setItem(17, named(Material.BOOK, "§dИстория обслуживания",
+                historyLore.toArray(new String[0])));
         inventory.setItem(22, named(Material.ARROW, "§fНазад"));
         player.openInventory(inventory);
     }
