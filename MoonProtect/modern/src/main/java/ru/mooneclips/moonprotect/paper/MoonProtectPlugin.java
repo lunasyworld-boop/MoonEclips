@@ -35,7 +35,7 @@ public final class MoonProtectPlugin extends JavaPlugin implements Listener {
   try{for(ClaimRecord c:repository.loadAll())if(!claims.add(c))throw new IOException("Invalid stored claim "+c.getId());}
   catch(Exception ex){getLogger().severe("Claim data load failed; disabling plugin.");ex.printStackTrace();Bukkit.getPluginManager().disablePlugin(this);return;}
   Objects.requireNonNull(getCommand("pr")).setExecutor((s,c,l,a)->{if(s instanceof Player p)openMain(p);else s.sendMessage("Players only.");return true;});
-  Bukkit.getPluginManager().registerEvents(this,this);
+  Bukkit.getPluginManager().registerEvents(this,this);\n  Bukkit.getPluginManager().registerEvents(new ClaimPvpListener(claims),this);
   Bukkit.getScheduler().runTaskTimer(this,this::maintenance,20L,1200L);
   getLogger().info("MoonProtect Paper 1.21.4 enabled; "+claims.snapshot().size()+" claims loaded.");
  }
