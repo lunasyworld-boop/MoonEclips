@@ -13,10 +13,10 @@
   </modules>
   <properties>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-    <maven.compiler.source>21</maven.compiler.source>
-    <maven.compiler.target>21</maven.compiler.target>
-    <minecraft.primary.version>1.21.4</minecraft.primary.version>
-    <minecraft.minimum.version>1.21.4</minecraft.minimum.version>
+    <maven.compiler.source>17</maven.compiler.source>
+    <maven.compiler.target>17</maven.compiler.target>
+    <minecraft.primary.version>1.20.4</minecraft.primary.version>
+    <minecraft.minimum.version>1.20.4</minecraft.minimum.version>
   </properties>
   <repositories>
     <repository>
