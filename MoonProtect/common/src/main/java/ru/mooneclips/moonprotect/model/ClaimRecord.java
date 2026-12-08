@@ -53,10 +53,11 @@ public final class ClaimRecord {
     public void setDecayStartedAt(long value) { decayStartedAt = Math.max(0L, value); }
 
     public synchronized void grant(UUID playerId, EnumSet<ClaimPermission> permissions) {
-        if (playerId == null || permissions == null || permissions.isEmpty()) {
-            throw new IllegalArgumentException("Player and at least one permission are required");
+        if (playerId == null || permissions == null) {
+            throw new IllegalArgumentException("Player and permissions are required");
         }
-        members.put(playerId, EnumSet.copyOf(permissions));
+        members.put(playerId, permissions.isEmpty()
+                ? EnumSet.noneOf(ClaimPermission.class) : EnumSet.copyOf(permissions));
     }
 
     public synchronized void revoke(UUID playerId) {
