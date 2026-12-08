@@ -140,8 +140,15 @@ public final class MoonProtectLegacy extends JavaPlugin implements Listener {
 
     private ProtectionTier tierFor(Material material) {
         String name = material.name();
+        // 1.21.4 and newer/older modern servers use the real netherite block.
+        // Only 1.12.2 uses emerald ore as the fifth-tier substitute.
+        if ("NETHERITE_BLOCK".equals(name)) return ProtectionTier.NETHERITE;
+        String serverVersion = getServer().getBukkitVersion();
+        boolean legacy112 = serverVersion != null && serverVersion.startsWith("1.12.");
+        if (legacy112 && "EMERALD_ORE".equals(name)) return ProtectionTier.NETHERITE;
         for (ProtectionTier tier : ProtectionTier.values()) {
-            if (tier.getLegacyMaterialName().equals(name)) return tier;
+            if (tier.getMaterialName().equals(name)) return tier;
+            if (legacy112 && tier.getLegacyMaterialName().equals(name)) return tier;
         }
         return null;
     }
