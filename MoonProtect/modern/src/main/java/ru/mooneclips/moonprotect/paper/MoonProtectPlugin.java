@@ -241,6 +241,8 @@ public final class MoonProtectPlugin extends JavaPlugin implements Listener {
                     } else if (event.blockList().stream().anyMatch(block -> anchor(claim, block))) {
                         remove(claim);
                     }
+                } else if (event.blockList().stream().anyMatch(block -> anchor(claim, block))) {
+                    remove(claim);
                 }
             } else if (event.blockList().stream().anyMatch(block -> anchor(claim, block))) {
                 remove(claim);
