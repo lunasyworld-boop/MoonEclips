@@ -10,19 +10,15 @@
   <modules>
     <module>common</module>
     <module>legacy</module>
-    <module>modern</module>
   </modules>
   <properties>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     <maven.compiler.source>1.8</maven.compiler.source>
     <maven.compiler.target>1.8</maven.compiler.target>
-    <paper.modern.version>[26.3.build,)</paper.modern.version>
+    <minecraft.primary.version>1.21.4</minecraft.primary.version>
+    <minecraft.minimum.version>1.12.2</minecraft.minimum.version>
   </properties>
   <repositories>
-    <repository>
-      <id>papermc</id>
-      <url>https://repo.papermc.io/repository/maven-public/</url>
-    </repository>
     <repository>
       <id>spigotmc-snapshots</id>
       <url>https://hub.spigotmc.org/nexus/content/repositories/snapshots/</url>
