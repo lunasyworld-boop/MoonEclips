@@ -232,6 +232,13 @@ public final class MoonProtectPlugin extends JavaPlugin implements Listener {
         Bukkit.getScheduler().runTask(this, () -> {
             Player player = event.getPlayer();
             pendingMember.remove(player.getUniqueId());
+            if (input.equalsIgnoreCase("cancel")) {
+                player.sendMessage("§7Добавление участника отменено.");
+                ClaimRecord current = claims.snapshot().stream()
+                        .filter(item -> item.getId().equals(claimId)).findFirst().orElse(null);
+                if (current != null) openMembers(player, current);
+                return;
+            }
             ClaimRecord claim = claims.snapshot().stream()
                     .filter(item -> item.getId().equals(claimId)).findFirst().orElse(null);
             if (claim == null || !claim.getOwnerId().equals(player.getUniqueId())) {
