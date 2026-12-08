@@ -23,7 +23,7 @@ Each adapter produces its own plugin JAR. Compatibility is not considered verifi
 | Gold block | 7x7x7 |
 | Diamond block | 10x10x10 |
 | Emerald block | 15x15x15 |
-| Netherite block | 20x20x20 |
+| Netherite block (modern) / emerald ore (1.12.2 substitute) | 20x20x20 |
 
 - A player may own at most five claims total, regardless of block type or dimension.
 - Claims may touch but must never overlap.
@@ -38,7 +38,7 @@ Each adapter produces its own plugin JAR. Compatibility is not considered verifi
 
 - Iron, gold, and diamond claim blocks can be destroyed by creeper explosions.
 - Emerald claims have ten points of blast durability. Durability is persistent, cannot be repaired, and cannot be reset by moving/replacing the block.
-- Netherite claim blocks cannot be destroyed by explosions.
+- Netherite claim blocks cannot be destroyed by explosions. On Minecraft 1.12.2, emerald ore is used as the visual/material substitute for the unavailable netherite block; it retains the same 20x20x20 tier and protection rules.
 
 ### Netherite maintenance
 
