@@ -15,16 +15,33 @@ import ru.mooneclips.moonprotect.model.ClaimPermission;
 import ru.mooneclips.moonprotect.model.ClaimRecord;
 import ru.mooneclips.moonprotect.model.ProtectionTier;
 import ru.mooneclips.moonprotect.registry.ClaimRegistry;
+import ru.mooneclips.moonprotect.storage.FlatFileClaimRepository;
 
+import java.io.File;
+import java.io.IOException;
 import java.util.UUID;
 
 public final class MoonProtectModern extends JavaPlugin implements Listener {
     private final ClaimRegistry claims = new ClaimRegistry();
+    private FlatFileClaimRepository repository;
 
     @Override
     public void onEnable() {
+        repository = new FlatFileClaimRepository(new File(getDataFolder(), "claims.db"));
+        try {
+            for (ClaimRecord claim : repository.loadAll()) {
+                if (!claims.add(claim)) {
+                    throw new IOException("Stored claims overlap or exceed the per-player limit: " + claim.getId());
+                }
+            }
+        } catch (Exception ex) {
+            getLogger().severe("Could not load claims safely; disabling MoonProtect to avoid unprotected territory.");
+            ex.printStackTrace();
+            getServer().getPluginManager().disablePlugin(this);
+            return;
+        }
         getServer().getPluginManager().registerEvents(this, this);
-        getLogger().info("MoonProtect modern adapter enabled. Claims are currently session-only.");
+        getLogger().info("MoonProtect enabled. Loaded " + claims.snapshot().size() + " persistent claims.");
     }
 
     @EventHandler(ignoreCancelled = true)
@@ -51,6 +68,15 @@ public final class MoonProtectModern extends JavaPlugin implements Listener {
             player.sendMessage("§cMoonProtect: приваты пересекаются или достигнут лимит в 5.");
             return;
         }
+        try {
+            repository.save(claim);
+        } catch (IOException ex) {
+            claims.remove(claim.getId());
+            event.setCancelled(true);
+            player.sendMessage("§cMoonProtect: не удалось сохранить приват. Попробуйте ещё раз.");
+            getLogger().severe("Failed to persist newly-created claim: " + ex.getMessage());
+            return;
+        }
         player.sendMessage("§dMoonProtect §7» §fПриват создан: §d" + tier.getSize()
                 + "x" + tier.getSize() + "x" + tier.getSize());
     }
@@ -68,7 +94,14 @@ public final class MoonProtectModern extends JavaPlugin implements Listener {
                 event.setCancelled(true);
                 return;
             }
-            claims.remove(claim.getId());
+            try {
+                repository.delete(claim.getId());
+                claims.remove(claim.getId());
+            } catch (IOException ex) {
+                event.setCancelled(true);
+                event.getPlayer().sendMessage("§cMoonProtect: не удалось удалить приват из базы данных.");
+                getLogger().severe("Failed to delete claim " + claim.getId() + ": " + ex.getMessage());
+            }
             return;
         }
         if (!claim.getOwnerId().equals(event.getPlayer().getUniqueId())
