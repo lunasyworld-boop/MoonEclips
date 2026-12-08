@@ -96,7 +96,7 @@ public final class FlatFileClaimRepository implements ClaimRepository {
                 for (String name : pair[1].split(",")) {
                     if (!name.isEmpty()) permissions.add(ClaimPermission.valueOf(name));
                 }
-                if (!permissions.isEmpty()) claim.grant(UUID.fromString(pair[0]), permissions);
+                claim.grant(UUID.fromString(pair[0]), permissions);
             }
         }
         // Column 12 is reserved for forward-compatible format extensions.
