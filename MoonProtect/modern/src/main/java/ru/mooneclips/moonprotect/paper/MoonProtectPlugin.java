@@ -53,8 +53,19 @@ public final class MoonProtectPlugin extends JavaPlugin implements Listener {
             return;
         }
         Objects.requireNonNull(getCommand("pr")).setExecutor((sender, command, label, args) -> {
-            if (sender instanceof Player player) openMain(player);
-            else sender.sendMessage("Players only.");
+            if (!(sender instanceof Player player)) {
+                sender.sendMessage("Только игрок может использовать эту команду.");
+                return true;
+            }
+            if (args.length == 0) {
+                openMain(player);
+                return true;
+            }
+            if (args[0].equalsIgnoreCase("add")) {
+                addMemberCommand(player, args);
+                return true;
+            }
+            player.sendMessage("§dMoonProtect §7» §fИспользование: §d/pr §7или §d/pr add <тип привата> <ник>");
             return true;
         });
         Bukkit.getPluginManager().registerEvents(this, this);
@@ -80,6 +91,62 @@ public final class MoonProtectPlugin extends JavaPlugin implements Listener {
     }
 
     private boolean admin(Player player) { return player.hasPermission("moonprotect.admin"); }
+
+    private void sendClaimMessage(Player player, String message) {
+        if (player != null && player.isOnline()) {
+            player.sendMessage("§dMoonProtect §7» §f" + message);
+        }
+    }
+
+    private ProtectionTier parseTier(String input) {
+        return switch (input.toLowerCase(Locale.ROOT)) {
+            case "iron", "железо", "железный" -> ProtectionTier.IRON;
+            case "gold", "золото", "золотой" -> ProtectionTier.GOLD;
+            case "diamond", "алмаз", "алмазный" -> ProtectionTier.DIAMOND;
+            case "emerald", "изумруд", "изумрудный" -> ProtectionTier.EMERALD;
+            case "netherite", "незерит", "незеритовый" -> ProtectionTier.NETHERITE;
+            default -> null;
+        };
+    }
+
+    private void addMemberCommand(Player player, String[] args) {
+        if (args.length != 3) {
+            sendClaimMessage(player, "Использование: §d/pr add <тип привата> <ник>");
+            sendClaimMessage(player, "Типы: iron, gold, diamond, emerald, netherite.");
+            return;
+        }
+        ProtectionTier requestedTier = parseTier(args[1]);
+        if (requestedTier == null) {
+            sendClaimMessage(player, "Неизвестный тип привата. Используйте: iron, gold, diamond, emerald или netherite.");
+            return;
+        }
+        List<ClaimRecord> matching = claims.snapshot().stream()
+                .filter(claim -> claim.getOwnerId().equals(player.getUniqueId())
+                        && claim.getTier() == requestedTier)
+                .toList();
+        if (matching.isEmpty()) {
+            sendClaimMessage(player, "У вас нет привата типа " + requestedTier.name() + ".");
+            return;
+        }
+        if (matching.size() > 1) {
+            sendClaimMessage(player, "У вас несколько приватов этого типа. Выберите нужный через §d/pr §f→ Мои приваты.");
+            return;
+        }
+        OfflinePlayer target = Bukkit.getOfflinePlayer(args[2]);
+        if (args[2].isBlank() || (!target.hasPlayedBefore() && !target.isOnline())) {
+            sendClaimMessage(player, "Игрок не найден. Он должен хотя бы один раз зайти на сервер.");
+            return;
+        }
+        ClaimRecord claim = matching.get(0);
+        if (target.getUniqueId().equals(player.getUniqueId())) {
+            sendClaimMessage(player, "Нельзя добавить самого себя.");
+            return;
+        }
+        claim.grant(target.getUniqueId(), EnumSet.allOf(ClaimPermission.class));
+        save(claim);
+        sendClaimMessage(player, "Игрок §d" + (target.getName() == null ? args[2] : target.getName())
+                + " §fдобавлен в " + requestedTier.name() + " приват.");
+    }
     private ClaimRecord at(Block block) {
         return claims.findAt(block.getWorld().getUID(), block.getX(), block.getY(), block.getZ());
     }
@@ -134,8 +201,8 @@ public final class MoonProtectPlugin extends JavaPlugin implements Listener {
             player.sendMessage("§cMoonProtect: ошибка сохранения привата.");
             return;
         }
-        player.sendMessage("§dMoonProtect §7» §fПриват создан: " + tier.getSize() + "×"
-                + tier.getSize() + "×" + tier.getSize());
+        sendClaimMessage(player, "Приват создан: " + tier.getSize() + "×"
+                + tier.getSize() + "×" + tier.getSize() + ".");
         sound(player, Sound.ENTITY_PLAYER_LEVELUP);
     }
 
@@ -154,7 +221,8 @@ public final class MoonProtectPlugin extends JavaPlugin implements Listener {
                 return;
             }
             remove(claim);
-            player.sendMessage("§dMoonProtect §7» §fПриват удалён.");
+            Player owner = Bukkit.getPlayer(claim.getOwnerId());
+            sendClaimMessage(owner, "Ваш приват был разрушен игроком " + player.getName() + ".");
             sound(player, Sound.BLOCK_ANVIL_DESTROY);
             return;
         }
@@ -240,12 +308,15 @@ public final class MoonProtectPlugin extends JavaPlugin implements Listener {
                         event.blockList().removeIf(block -> at(block) == claim);
                     } else if (event.blockList().stream().anyMatch(block -> anchor(claim, block))) {
                         remove(claim);
+                        sendClaimMessage(Bukkit.getPlayer(claim.getOwnerId()), "Ваш приват был разрушен крипером.");
                     }
                 } else if (event.blockList().stream().anyMatch(block -> anchor(claim, block))) {
                     remove(claim);
+                    sendClaimMessage(Bukkit.getPlayer(claim.getOwnerId()), "Ваш приват был разрушен крипером.");
                 }
             } else if (event.blockList().stream().anyMatch(block -> anchor(claim, block))) {
                 remove(claim);
+                sendClaimMessage(Bukkit.getPlayer(claim.getOwnerId()), "Ваш приват был разрушен крипером.");
             }
         }
     }
