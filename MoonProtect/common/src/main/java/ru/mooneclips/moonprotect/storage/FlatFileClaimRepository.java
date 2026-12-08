@@ -93,8 +93,10 @@ public final class FlatFileClaimRepository implements ClaimRepository {
                 if (pair.length != 2) continue;
                 java.util.EnumSet<ClaimPermission> permissions =
                         java.util.EnumSet.noneOf(ClaimPermission.class);
-                for (String name : pair[1].split(",")) {
-                    if (!name.isEmpty()) permissions.add(ClaimPermission.valueOf(name));
+                if (!pair[1].isEmpty()) {
+                    for (String name : pair[1].split(",")) {
+                        if (!name.isEmpty()) permissions.add(ClaimPermission.valueOf(name));
+                    }
                 }
                 claim.grant(UUID.fromString(pair[0]), permissions);
             }
