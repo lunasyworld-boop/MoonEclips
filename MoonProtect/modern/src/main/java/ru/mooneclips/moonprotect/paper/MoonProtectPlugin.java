@@ -14,6 +14,8 @@ import org.bukkit.event.block.BlockPlaceEvent;
 import org.bukkit.event.entity.EntityExplodeEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
+import org.bukkit.event.player.PlayerInteractEntityEvent;
+import org.bukkit.event.inventory.InventoryOpenEvent;
 import org.bukkit.event.player.AsyncPlayerChatEvent;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.inventory.InventoryDragEvent;
@@ -188,6 +190,29 @@ public final class MoonProtectPlugin extends JavaPlugin implements Listener {
         ClaimPermission permission = container ? ClaimPermission.CONTAINERS
                 : mechanism ? ClaimPermission.DOORS_AND_MECHANISMS : ClaimPermission.ENTITY_INTERACTION;
         if (!allowed(player, claim, permission)) event.setCancelled(true);
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public void interactEntity(PlayerInteractEntityEvent event) {
+        ClaimRecord claim = claims.findAt(event.getRightClicked().getWorld().getUID(),
+                event.getRightClicked().getLocation().getBlockX(),
+                event.getRightClicked().getLocation().getBlockY(),
+                event.getRightClicked().getLocation().getBlockZ());
+        if (claim != null && !allowed(event.getPlayer(), claim, ClaimPermission.ENTITY_INTERACTION)) {
+            event.setCancelled(true);
+        }
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public void inventoryOpen(InventoryOpenEvent event) {
+        if (!(event.getPlayer() instanceof Player player)) return;
+        org.bukkit.Location location = event.getInventory().getLocation();
+        if (location == null || location.getWorld() == null) return;
+        ClaimRecord claim = claims.findAt(location.getWorld().getUID(),
+                location.getBlockX(), location.getBlockY(), location.getBlockZ());
+        if (claim != null && !allowed(player, claim, ClaimPermission.CONTAINERS)) {
+            event.setCancelled(true);
+        }
     }
 
     @EventHandler(ignoreCancelled = true)
