@@ -2,7 +2,7 @@ name: MoonProtect
 version: 0.1.0-b
 main: ru.mooneclips.moonprotect.legacy.MoonProtectLegacy
 author: MoonEclips
-description: Claim protection for Paper 1.12.2
+description: Claim protection for Paper servers; primary target 1.21.4, compatibility from 1.12.2
 commands:
   pr:
     description: Open MoonProtect
