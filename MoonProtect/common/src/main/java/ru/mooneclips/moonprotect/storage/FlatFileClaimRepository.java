@@ -129,7 +129,9 @@ public final class FlatFileClaimRepository implements ClaimRepository {
                 + "\t" + claim.getAnchorX() + "\t" + claim.getAnchorY() + "\t" + claim.getAnchorZ()
                 + "\t" + claim.getCreatedAt() + "\t" + claim.getBlastDurability()
                 + "\t" + claim.getProtectedUntil() + "\t" + claim.getDecayStartedAt()
-                + "\t" + encodedMembers + "\t1";
+                + "\t" + encodedMembers + "\t"
+                + Base64.getUrlEncoder().withoutPadding().encodeToString(
+                        String.join("\n", claim.getMaintenanceHistorySnapshot()).getBytes(StandardCharsets.UTF_8));
     }
 
     private void flush() throws IOException {
