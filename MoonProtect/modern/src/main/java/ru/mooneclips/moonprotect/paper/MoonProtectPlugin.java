@@ -647,7 +647,7 @@ public final class MoonProtectPlugin extends JavaPlugin implements Listener {
                 if (world != null) world.getBlockAt(claim.getAnchorX(), claim.getAnchorY(),
                         claim.getAnchorZ()).setType(Material.AIR);
                 remove(claim);
-                player.sendMessage("§cПриват удалён.");
+                sendClaimMessage(Bukkit.getPlayer(claim.getOwnerId()), "Ваш приват удалён.");
                 sound(player, Sound.BLOCK_ANVIL_DESTROY);
                 mainMenu(player);
             } else mainMenu(player);
