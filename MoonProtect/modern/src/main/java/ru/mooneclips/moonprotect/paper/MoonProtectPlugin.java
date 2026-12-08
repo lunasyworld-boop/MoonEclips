@@ -217,8 +217,6 @@ public final class MoonProtectPlugin extends JavaPlugin implements Listener {
                 }
             } else if (event.blockList().stream().anyMatch(block -> anchor(claim, block))) {
                 remove(claim);
-            } else {
-                event.blockList().removeIf(block -> at(block) == claim);
             }
         }
     }
@@ -464,8 +462,7 @@ public final class MoonProtectPlugin extends JavaPlugin implements Listener {
                 EnumSet.noneOf(ClaimPermission.class));
         if (rights.contains(permission)) rights.remove(permission);
         else rights.add(permission);
-        if (rights.isEmpty()) claim.revoke(memberId);
-        else claim.grant(memberId, rights);
+        claim.grant(memberId, rights);
         save(claim);
         openPermissions(player, claim, memberId);
     }
