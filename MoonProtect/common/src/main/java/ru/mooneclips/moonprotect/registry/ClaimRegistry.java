@@ -47,7 +47,7 @@ public final class ClaimRegistry {
 
     public synchronized ClaimRecord findAt(UUID worldId, int x, int y, int z) {
         for (ClaimRecord claim : claims.values()) {
-            if (claim.getBounds().contains(worldId, x, y, z)) {
+            if (claim.getEffectiveBounds().contains(worldId, x, y, z)) {
                 return claim;
             }
         }
