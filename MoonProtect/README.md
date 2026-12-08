@@ -1,69 +1,58 @@
 # MoonProtect
 
-A MoonEclips protection plugin for Paper servers.
+MoonEclips claim-protection plugin for Bukkit/Paper servers.
 
-## Compatibility strategy
+## Target and compatibility
+- Primary target: Paper 1.21.4.
+- Compatibility goal: Minecraft Java servers from 1.12.2 through the newest supported release.
+- Packaging: one plugin JAR, not separate legacy/modern JARs.
+- Runtime strategy: compile against the 1.12.2 Bukkit API and Java 8 bytecode, use only API calls available in that baseline, and detect server-specific material names at runtime.
 
-The requested range is Minecraft Java 1.12.2 through the newest supported release. A single binary is not assumed to work across this range. The project is split into:
-- `moonprotect-common`: Java 8-compatible domain logic and persistence contracts.
-- `moonprotect-legacy`: adapter for 1.12.2-era Bukkit/Paper APIs, emitting Java 8-compatible bytecode.
-- `moonprotect-modern`: adapter for current Paper APIs, compiled for the current server Java runtime.
+The wide compatibility range is a target, not a verified guarantee yet. Each supported server family still needs startup and gameplay tests. Paper 1.21.4 requires its supported Java runtime; Java 8 bytecode in the plugin does not mean the server itself can run on Java 8.
 
-Paper's current documentation lists Java 25 for 26.1+ and Java 21 for 1.20-1.21.11. The modern adapter tracks the current Paper API line; the legacy adapter remains separate. See the [Paper runtime requirements](https://docs.papermc.io/paper/getting-started/).
+On 1.12.2, Netherite does not exist, so emerald ore is the fifth-tier substitute. On 1.21.4, the actual netherite block is used.
 
-Each adapter produces its own plugin JAR. Compatibility is not considered verified until the corresponding CI matrix and in-game tests pass.
-
-## Agreed gameplay specification
-
-### Claim blocks and cube sizes
-
+## Claim blocks and cube sizes
 | Block | Cubic dimensions |
 |---|---:|
 | Iron block | 5x5x5 |
 | Gold block | 7x7x7 |
 | Diamond block | 10x10x10 |
 | Emerald block | 15x15x15 |
-| Netherite block (modern) / emerald ore (1.12.2 substitute) | 20x20x20 |
+| Netherite block (emerald ore substitute on 1.12.2) | 20x20x20 |
 
-- A player may own at most five claims total, regardless of block type or dimension.
-- Claims may touch but must never overlap.
+- Maximum five claims per player.
+- Claims may touch but cannot overlap.
 - Claims work in the Overworld, Nether, and End.
-- The placed block anchors the claim.
-- Removing the claim block removes the claim and releases the area.
+- The placed block anchors the claim; removing the anchor removes the claim and releases the area.
 - PvP is enabled by default; per-member PvP permission is configurable.
-- Friends are unlimited and are managed through `/pr`.
-- The `/pr` GUI supports adding/removing members and individual permissions for building, breaking, containers, doors/mechanisms, entity interactions, and PvP.
+- Unlimited friends.
+- The /pr GUI is intended for members and individual permissions: building, breaking, containers, doors/mechanisms, entity interactions, and PvP.
 
-### Explosions
-
+## Explosions
 - Iron, gold, and diamond claim blocks can be destroyed by creeper explosions.
-- Emerald claims have ten points of blast durability. Durability is persistent, cannot be repaired, and cannot be reset by moving/replacing the block.
-- Netherite claim blocks cannot be destroyed by explosions. On Minecraft 1.12.2, emerald ore is used as the visual/material substitute for the unavailable netherite block; it retains the same 20x20x20 tier and protection rules.
+- Emerald claims have ten blast-durability points. Durability is persistent, cannot be repaired, and cannot be reset by moving/replacing the block.
+- Netherite claims are explosion-proof. The 1.12.2 emerald-ore substitute keeps the same tier rules.
 
-### Netherite maintenance
-
+## Netherite maintenance
 - Right-clicking the netherite claim block opens its maintenance GUI.
-- One netherite scrap provides one hour of protection.
-- Any amount may be deposited.
+- One netherite scrap provides one hour of protection; deposits are unlimited.
 - Protection time is consumed continuously, including while the owner is offline.
-- When the stored time reaches zero, the claim begins its one-hour decay period. It loses one stage every ten minutes and is removed after one hour without maintenance.
+- At zero time, the claim begins a one-hour decay period: one stage is lost every ten minutes, and the claim is removed after one hour without maintenance.
 
-### Visual identity
+## Visual identity
+- MoonEclips dark purple, black, and magenta style.
+- First /pr opening per session has the MoonEclips intro; later openings use a short smooth menu reveal.
+- Sounds for opening, navigation, success, errors, and claim removal; sound settings are configurable.
 
-- MoonEclips dark purple / black / magenta visual style.
-- First `/pr` opening per session plays the MoonEclips intro.
-- Later openings use a short smooth menu reveal without the full intro.
-- Sounds are used for opening, navigation, success, errors, and claim removal.
-- The intro and sounds should be configurable.
-
-### Future integration
-
-TeamClans compatibility is planned through an integration interface; TeamClans is not a dependency for the initial release.
+## Future integration
+TeamClans integration is planned through an optional integration interface. TeamClans is not required for the initial plugin.
 
 ## Build
+Run mvn -U clean package from MoonProtect/. The single installable plugin JAR is produced in legacy/target/moonprotect-0.1.0-b.jar.
+GitHub Actions builds this single artifact. CI compilation is not a substitute for in-game tests on each supported server version.
 
-Run `mvn -U clean package` from this directory. The produced JARs are adapter-specific. Compatibility is not considered verified until the corresponding CI matrix and in-game tests pass.
+## Current development status
+Early beta. Shared claim geometry, tier definitions, member permission model, claim limit/overlap registry, initial event protection, and flat-file persistence are present. Claim data is stored in plugins/MoonProtect/claims.db. If stored data cannot be loaded safely, the plugin disables itself instead of starting without protection.
 
-## Status
-
-Early development build. Shared claim geometry, tier definitions, member permission model, claim limit/overlap registry, and initial 1.12.2/current-Paper event adapters are present. Claims are now stored in a shared dependency-free flat-file repository (`plugins/MoonProtect/claims.db`) and loaded on startup; claim creation and anchor removal are persisted immediately. If stored data cannot be loaded safely, the plugin disables itself rather than silently starting without protection. The `/pr` GUI, complete member management, PvP rules, emerald blast durability, netherite maintenance/decay, and complete explosion-tier behavior are still pending. CI compilation does not replace in-game testing.
+Still incomplete: the /pr GUI and intro, full member/permission management, PvP enforcement, emerald blast durability, netherite scrap maintenance and offline decay, and tier-specific explosion behavior. No completed in-game verification is claimed yet.
