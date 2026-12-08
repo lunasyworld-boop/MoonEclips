@@ -8,8 +8,8 @@
     <version>0.1.0-b</version>
     <relativePath>../pom.xml</relativePath>
   </parent>
-  <artifactId>moonprotect-legacy</artifactId>
-  <name>MoonProtect Legacy Adapter</name>
+  <artifactId>moonprotect</artifactId>
+  <name>MoonProtect Universal Plugin</name>
   <properties>
     <maven.compiler.release>8</maven.compiler.release>
   </properties>
@@ -26,4 +26,23 @@
       <scope>provided</scope>
     </dependency>
   </dependencies>
+  <build>
+    <plugins>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-shade-plugin</artifactId>
+        <version>3.6.0</version>
+        <executions>
+          <execution>
+            <phase>package</phase>
+            <goals><goal>shade</goal></goals>
+            <configuration>
+              <createDependencyReducedPom>false</createDependencyReducedPom>
+              <minimizeJar>false</minimizeJar>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+    </plugins>
+  </build>
 </project>
