@@ -1,0 +1,14 @@
+name: MoonProtect
+version: 0.1.0-b
+main: ru.mooneclips.moonprotect.paper.MoonProtectPlugin
+api-version: '1.21'
+author: MoonEclips
+description: MoonEclips claim protection for Paper 1.21.4
+commands:
+  pr:
+    description: Open MoonProtect management
+    usage: /pr
+permissions:
+  moonprotect.admin:
+    description: Bypass claim protections and manage all claims
+    default: op
