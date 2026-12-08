@@ -6,10 +6,12 @@ A MoonEclips protection plugin for Paper servers.
 
 The requested range is Minecraft Java 1.12.2 through the newest supported release. A single binary is not assumed to work across this range. The project is split into:
 - `moonprotect-common`: Java 8-compatible domain logic and persistence contracts.
-- `moonprotect-legacy`: adapter for 1.12.2-era Bukkit/Paper APIs.
-- `moonprotect-modern`: adapter for modern Paper APIs.
+- `moonprotect-legacy`: adapter for 1.12.2-era Bukkit/Paper APIs, emitting Java 8-compatible bytecode.
+- `moonprotect-modern`: adapter for current Paper APIs, compiled for the current server Java runtime.
 
-Each adapter produces its own plugin JAR. The modern API baseline is a build property and must be advanced as new Minecraft/Paper releases are verified.
+Paper's current documentation lists Java 25 for 26.1+ and Java 21 for 1.20-1.21.11. The modern adapter tracks the current Paper API line; the legacy adapter remains separate. See the [Paper runtime requirements](https://docs.papermc.io/paper/getting-started/).
+
+Each adapter produces its own plugin JAR. Compatibility is not considered verified until the corresponding CI matrix and in-game tests pass.
 
 ## Agreed gameplay specification
 
@@ -23,7 +25,7 @@ Each adapter produces its own plugin JAR. The modern API baseline is a build pro
 | Emerald block | 15x15x15 |
 | Netherite block | 20x20x20 |
 
-- A player may own at most five claims total, regardless of block type.
+- A player may own at most five claims total, regardless of block type or dimension.
 - Claims may touch but must never overlap.
 - Claims work in the Overworld, Nether, and End.
 - The placed block anchors the claim.
@@ -64,4 +66,4 @@ Run `mvn -U clean package` from this directory. The produced JARs are adapter-sp
 
 ## Status
 
-Initial repository scaffold. Claim logic, persistence, GUI, animations, explosion handling, and in-game tests are still being implemented.
+Initial repository scaffold with shared claim geometry, tier definitions, member permission model, claim limit/overlap registry, and a persistence contract. Bukkit/Paper event adapters, persistent storage implementation, GUIs, animations, explosion handling, and in-game tests are still being implemented.
