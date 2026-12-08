@@ -5,6 +5,8 @@ import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
+import java.util.ArrayList;
+import java.util.List;
 
 /** Version-independent claim data. Bukkit objects must never be stored here. */
 public final class ClaimRecord {
@@ -20,6 +22,7 @@ public final class ClaimRecord {
     private int blastDurability;
     private long protectedUntil;
     private long decayStartedAt;
+    private final List<String> maintenanceHistory = new ArrayList<>();
 
     public ClaimRecord(UUID id, UUID ownerId, ProtectionTier tier, ClaimBounds bounds,
                        int anchorX, int anchorY, int anchorZ, long createdAt) {
@@ -62,6 +65,16 @@ public final class ClaimRecord {
     public void setProtectedUntil(long value) { protectedUntil = Math.max(0L, value); }
     public long getDecayStartedAt() { return decayStartedAt; }
     public void setDecayStartedAt(long value) { decayStartedAt = Math.max(0L, value); }
+
+    public synchronized void recordMaintenance(String entry) {
+        if (entry == null || entry.isBlank()) return;
+        maintenanceHistory.add(entry);
+        while (maintenanceHistory.size() > 10) maintenanceHistory.remove(0);
+    }
+
+    public synchronized List<String> getMaintenanceHistorySnapshot() {
+        return Collections.unmodifiableList(new ArrayList<>(maintenanceHistory));
+    }
 
     public synchronized void grant(UUID playerId, EnumSet<ClaimPermission> permissions) {
         if (playerId == null || permissions == null) {
