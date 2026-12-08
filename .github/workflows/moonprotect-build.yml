@@ -1,0 +1,42 @@
+name: MoonProtect build
+
+on:
+  push:
+    branches:
+      - feature/moonprotect-development
+      - main
+    paths:
+      - 'MoonProtect/**'
+      - '.github/workflows/moonprotect-build.yml'
+  pull_request:
+    paths:
+      - 'MoonProtect/**'
+      - '.github/workflows/moonprotect-build.yml'
+  workflow_dispatch:
+
+jobs:
+  legacy:
+    name: Legacy adapter (Java 8 / 1.12.2 API)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '8'
+          cache: maven
+      - name: Build legacy adapter
+        run: mvn -B -U -f MoonProtect/pom.xml -pl legacy -am clean package
+
+  modern:
+    name: Modern adapter (Java 21 / Paper API)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - name: Build modern adapter
+        run: mvn -B -U -f MoonProtect/pom.xml -pl modern -am clean package
