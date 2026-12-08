@@ -1,0 +1,10 @@
+name: MoonProtect
+version: 0.1.0-b
+main: ru.mooneclips.moonprotect.modern.MoonProtectModern
+api-version: '1.21'
+author: MoonEclips
+description: Claim protection for modern Paper
+commands:
+  pr:
+    description: Open MoonProtect
+    usage: /pr
