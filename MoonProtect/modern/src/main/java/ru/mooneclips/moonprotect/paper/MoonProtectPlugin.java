@@ -35,7 +35,7 @@ public final class MoonProtectPlugin extends JavaPlugin implements Listener {
     private final ClaimRegistry claims = new ClaimRegistry();
     private final Map<UUID, UUID> selected = new HashMap<>();
     private final Map<UUID, UUID> selectedMember = new HashMap<>();
-    private final Map<UUID, UUID> pendingMember = new HashMap<>();
+    private final Map<UUID, UUID> pendingMember = new java.util.concurrent.ConcurrentHashMap<>();
     private final Set<UUID> intro = new HashSet<>();
     private FlatFileClaimRepository repository;
 
@@ -300,10 +300,21 @@ public final class MoonProtectPlugin extends JavaPlugin implements Listener {
     private void openMain(Player player) {
         if (intro.add(player.getUniqueId())) {
             sound(player, Sound.BLOCK_BEACON_ACTIVATE);
-            player.sendTitle("§d☾ MOONECLIPS", "§fMOONPROTECT", 10, 35, 10);
+            String[] eclipseFrames = {"§8●", "§5◔", "§d◑", "§5◕", "§8●", "§d☾ MOONECLIPS"};
+            for (int frame = 0; frame < eclipseFrames.length; frame++) {
+                final int current = frame;
+                Bukkit.getScheduler().runTaskLater(this, () -> {
+                    if (player.isOnline()) {
+                        player.sendTitle(eclipseFrames[current],
+                                current == eclipseFrames.length - 1 ? "§fMOONPROTECT" : "§7Загрузка защиты",
+                                0, 8, 2);
+                        if (current == eclipseFrames.length - 1) sound(player, Sound.BLOCK_AMETHYST_BLOCK_CHIME);
+                    }
+                }, frame * 5L);
+            }
             Bukkit.getScheduler().runTaskLater(this, () -> {
                 if (player.isOnline()) mainMenu(player);
-            }, 28L);
+            }, 34L);
         } else mainMenu(player);
     }
 
@@ -333,6 +344,7 @@ public final class MoonProtectPlugin extends JavaPlugin implements Listener {
     }
 
     private void openMaintenance(Player player, ClaimRecord claim) {
+        selected.put(player.getUniqueId(), claim.getId());
         Inventory inventory = Bukkit.createInventory(null, 27,
                 Component.text("MoonProtect • Обслуживание"));
         fill(inventory);
@@ -502,6 +514,7 @@ public final class MoonProtectPlugin extends JavaPlugin implements Listener {
         event.setCancelled(true);
         if (event.getClickedInventory() == null || event.getClickedInventory() != event.getView().getTopInventory()) return;
         int slot = event.getRawSlot();
+        sound(player, Sound.UI_BUTTON_CLICK);
         ClaimRecord claim = selectedClaim(player);
 
         if (title.contains("Мои приваты")) {
