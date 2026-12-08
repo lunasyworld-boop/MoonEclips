@@ -10,6 +10,10 @@ import ru.mooneclips.moonprotect.model.ClaimPermission;
 import ru.mooneclips.moonprotect.model.ClaimRecord;
 import ru.mooneclips.moonprotect.registry.ClaimRegistry;
 
+import java.util.Map;
+import java.util.EnumSet;
+import java.util.UUID;
+
 public final class ClaimPvpListener implements Listener {
     private final ClaimRegistry claims;
     public ClaimPvpListener(ClaimRegistry claims) { this.claims = claims; }
@@ -26,6 +30,11 @@ public final class ClaimPvpListener implements Listener {
                 victim.getLocation().getBlockX(), victim.getLocation().getBlockY(),
                 victim.getLocation().getBlockZ());
         if (claim == null || claim.getOwnerId().equals(attacker.getUniqueId())) return;
-        if (!claim.hasPermission(attacker.getUniqueId(), ClaimPermission.PVP)) event.setCancelled(true);
+
+        // PvP is enabled by default. A claim member can have PvP explicitly disabled
+        // by being listed without the PVP permission.
+        Map<UUID, EnumSet<ClaimPermission>> members = claim.getMembersSnapshot();
+        EnumSet<ClaimPermission> rights = members.get(attacker.getUniqueId());
+        if (rights != null && !rights.contains(ClaimPermission.PVP)) event.setCancelled(true);
     }
 }
