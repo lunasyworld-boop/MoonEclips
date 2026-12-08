@@ -16,7 +16,7 @@ on:
 
 jobs:
   legacy:
-    name: Legacy adapter (Java 8 / 1.12.2 API)
+    name: Legacy adapter (Java 8 bytecode / 1.12.2 API)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -29,14 +29,14 @@ jobs:
         run: mvn -B -U -f MoonProtect/pom.xml -pl legacy -am clean package
 
   modern:
-    name: Modern adapter (Java 21 / Paper API)
+    name: Modern adapter (Java 25 / Paper 26.3+)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '21'
+          java-version: '25'
           cache: maven
       - name: Build modern adapter
         run: mvn -B -U -f MoonProtect/pom.xml -pl modern -am clean package
