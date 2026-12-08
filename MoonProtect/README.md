@@ -66,4 +66,4 @@ Run `mvn -U clean package` from this directory. The produced JARs are adapter-sp
 
 ## Status
 
-Initial repository scaffold with shared claim geometry, tier definitions, member permission model, claim limit/overlap registry, and a persistence contract. Bukkit/Paper event adapters, persistent storage implementation, GUIs, animations, explosion handling, and in-game tests are still being implemented.
+Early development build. Shared claim geometry, tier definitions, member permission model, claim limit/overlap registry, and initial 1.12.2/current-Paper event adapters are present. The adapters currently keep claims in memory only (claims are lost on restart), and do not yet implement the `/pr` GUI, persistent storage, full member management, PvP rules, emerald blast durability, netherite maintenance/decay, or complete explosion-tier behavior. CI compilation is running; successful compilation does not mean the plugin is feature-complete or in-game tested.
