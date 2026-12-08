@@ -115,10 +115,12 @@ public final class MoonProtectPlugin extends JavaPlugin implements Listener {
         if (tier == null) return;
         if (existing != null) { event.setCancelled(true); return; }
 
+        long createdAt = System.currentTimeMillis();
         ClaimRecord created = new ClaimRecord(UUID.randomUUID(), player.getUniqueId(), tier,
                 ClaimBounds.aroundBlock(block.getWorld().getUID(), block.getX(), block.getY(),
                         block.getZ(), tier.getSize()),
-                block.getX(), block.getY(), block.getZ(), System.currentTimeMillis());
+                block.getX(), block.getY(), block.getZ(), createdAt);
+        if (tier == ProtectionTier.NETHERITE) created.setProtectedUntil(createdAt);
         if (!claims.add(created)) {
             event.setCancelled(true);
             player.sendMessage("§cMoonProtect: пересечение или лимит 5 приватов.");
