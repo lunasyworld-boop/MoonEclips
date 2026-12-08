@@ -101,7 +101,11 @@ public final class FlatFileClaimRepository implements ClaimRepository {
                 claim.grant(UUID.fromString(pair[0]), permissions);
             }
         }
-        // Column 12 is reserved for forward-compatible format extensions.
+        // Column 12 stores optional maintenance history; "1" is the legacy format marker.
+        if (!p[12].isEmpty() && !p[12].equals("1")) {
+            String history = new String(Base64.getUrlDecoder().decode(p[12]), StandardCharsets.UTF_8);
+            for (String entry : history.split("\\n")) if (!entry.isBlank()) claim.recordMaintenance(entry);
+        }
         return claim;
     }
 
