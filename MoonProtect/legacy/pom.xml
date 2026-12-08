@@ -10,9 +10,6 @@
   </parent>
   <artifactId>moonprotect</artifactId>
   <name>MoonProtect Universal Plugin</name>
-  <properties>
-    <maven.compiler.release>8</maven.compiler.release>
-  </properties>
   <dependencies>
     <dependency>
       <groupId>ru.mooneclips</groupId>
