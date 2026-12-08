@@ -95,6 +95,20 @@ public final class MoonProtectPlugin extends JavaPlugin implements Listener {
     private void sendClaimMessage(Player player, String message) {
         if (player != null && player.isOnline()) {
             player.sendMessage("§dMoonProtect §7» §f" + message);
+            sound(player, Sound.UI_BUTTON_CLICK);
+        }
+    }
+
+    private void broadcastClaimMessage(ClaimRecord claim, String message, Sound sound) {
+        Set<UUID> recipients = new HashSet<>();
+        recipients.add(claim.getOwnerId());
+        recipients.addAll(claim.getMembersSnapshot().keySet());
+        for (UUID id : recipients) {
+            Player recipient = Bukkit.getPlayer(id);
+            if (recipient != null && recipient.isOnline()) {
+                recipient.sendMessage("§dMoonProtect §7» §f" + message);
+                sound(recipient, sound);
+            }
         }
     }
 
@@ -201,9 +215,8 @@ public final class MoonProtectPlugin extends JavaPlugin implements Listener {
             player.sendMessage("§cMoonProtect: ошибка сохранения привата.");
             return;
         }
-        sendClaimMessage(player, "Приват создан: " + tier.getSize() + "×"
-                + tier.getSize() + "×" + tier.getSize() + ".");
-        sound(player, Sound.ENTITY_PLAYER_LEVELUP);
+        broadcastClaimMessage(created, "Приват создан: " + tier.getSize() + "×"
+                + tier.getSize() + "×" + tier.getSize() + ".", Sound.ENTITY_PLAYER_LEVELUP);
     }
 
     @EventHandler(ignoreCancelled = true)
@@ -221,9 +234,8 @@ public final class MoonProtectPlugin extends JavaPlugin implements Listener {
                 return;
             }
             remove(claim);
-            Player owner = Bukkit.getPlayer(claim.getOwnerId());
-            sendClaimMessage(owner, "Ваш приват был разрушен игроком " + player.getName() + ".");
-            sound(player, Sound.BLOCK_ANVIL_DESTROY);
+            broadcastClaimMessage(claim, "Приват был разрушен игроком " + player.getName() + ".",
+                    Sound.BLOCK_ANVIL_DESTROY);
             return;
         }
         if (!allowed(player, claim, ClaimPermission.BREAK)) event.setCancelled(true);
@@ -308,11 +320,11 @@ public final class MoonProtectPlugin extends JavaPlugin implements Listener {
                         event.blockList().removeIf(block -> at(block) == claim);
                     } else if (event.blockList().stream().anyMatch(block -> anchor(claim, block))) {
                         remove(claim);
-                        sendClaimMessage(Bukkit.getPlayer(claim.getOwnerId()), "Ваш приват был разрушен крипером.");
+                        broadcastClaimMessage(claim, "Ваш приват был разрушен крипером.", Sound.BLOCK_ANVIL_DESTROY);
                     }
                 } else if (event.blockList().stream().anyMatch(block -> anchor(claim, block))) {
                     remove(claim);
-                    sendClaimMessage(Bukkit.getPlayer(claim.getOwnerId()), "Ваш приват был разрушен крипером.");
+                    broadcastClaimMessage(claim, "Ваш приват был разрушен крипером.", Sound.BLOCK_ANVIL_DESTROY);
                 }
             } else if (event.blockList().stream().anyMatch(block -> anchor(claim, block))) {
                 remove(claim);
@@ -647,7 +659,7 @@ public final class MoonProtectPlugin extends JavaPlugin implements Listener {
                 if (world != null) world.getBlockAt(claim.getAnchorX(), claim.getAnchorY(),
                         claim.getAnchorZ()).setType(Material.AIR);
                 remove(claim);
-                sendClaimMessage(Bukkit.getPlayer(claim.getOwnerId()), "Ваш приват удалён.");
+                broadcastClaimMessage(claim, "Приват удалён.", Sound.BLOCK_ANVIL_DESTROY);
                 sound(player, Sound.BLOCK_ANVIL_DESTROY);
                 mainMenu(player);
             } else mainMenu(player);
